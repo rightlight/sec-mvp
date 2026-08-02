@@ -23,7 +23,14 @@ import { PROMPT_VERSION as FALLBACK_PROMPT_VERSION } from "../../modules/coach/f
 import { getCoachReply } from "../../modules/coach/coachService";
 import { COACH_PROMPT_VERSION } from "../../../supabase/functions/coach-respond/coachPolicy";
 import { coachModeSummary } from "../../db/repositories/coachRepo";
-import { enqueueMetric } from "../../research/metrics";
+import { enqueueMetric, enqueueSessionRating } from "../../research/metrics";
+import {
+  startStepTimer,
+  advanceStepTimer,
+  stepSeconds,
+  timeBandOf
+} from "../../research/extendedMetrics";
+import { dailyRating, RATING_VERSION } from "../../content/ratingCopy";
 import { flushOutbox } from "../../research/sync";
 import { BreathOrb } from "../../modules/attune/BreathOrb";
 import { Torch } from "../../modules/interactions/Torch";
@@ -59,6 +66,8 @@ export function B1Session({ onExit }: { onExit: () => void }) {
   const modalOpenerRef = useRef<HTMLElement | null>(null);
   const headingRef = useRef<HTMLElement | null>(null);
   const saveTimer = useRef<number | null>(null);
+  const stepTimer = useRef(startStepTimer("home"));
+  const [ratingDone, setRatingDone] = useState(false);
 
   const assistantCount = chat.filter((m) => m.role === "assistant").length;
 
@@ -168,6 +177,7 @@ export function B1Session({ onExit }: { onExit: () => void }) {
   /* ---------- 화면 전환 (단계 즉시 저장 + 포커스 이동) ---------- */
   const go = useCallback(
     (next: WeekdayStep) => {
+      advanceStepTimer(stepTimer.current, next);
       setStep(next);
       if (recordId) {
         void updateSessionRecord(recordId, { currentStep: next });
@@ -258,6 +268,7 @@ export function B1Session({ onExit }: { onExit: () => void }) {
     const seed = seedInput.trim();
     if (!seed || !recordId) return;
     setSeedFinal(seed);
+    advanceStepTimer(stepTimer.current, "done");
     await completeSessionRecord(recordId, seed);
     const coachSummary = await coachModeSummary(recordId);
     const latest = await latestSessionRecord("B1");
@@ -275,6 +286,11 @@ export function B1Session({ onExit }: { onExit: () => void }) {
       safetyNetUsed: safetyUsed,
       safetyNetModalShown: latest?.safetyNetModalShown ?? false,
       attuneStatus: attuneStatus ?? undefined,
+      ...stepSeconds(stepTimer.current),
+      noticeLength: noticeText.length,
+      reframeLength: applyText.length,
+      seedLength: seed.length,
+      startTimeBand: latest ? timeBandOf(new Date(latest.startedAt)) : undefined,
       coachMode: coachSummary.coachMode,
       coachTurnCount: coachSummary.coachTurnCount,
       modelId: coachSummary.modelId,
@@ -288,6 +304,8 @@ export function B1Session({ onExit }: { onExit: () => void }) {
 
   /* ---------- 처음으로: 새 세션 시작 (기존 완료 기록 보존) ---------- */
   async function restart() {
+    setRatingDone(false);
+    stepTimer.current = startStepTimer("home");
     const row = await createSessionRecord("B1", b1Content.contentVersion);
     setRecordId(row.id);
     setNoticeText("");
@@ -605,6 +623,39 @@ export function B1Session({ onExit }: { onExit: () => void }) {
                 <br />
                 B1 세션 완료 · 소요 약 10분
               </p>
+              {!ratingDone ? (
+                <div className="rating" role="group" aria-label={dailyRating.question}>
+                  <p className="rating-q">{dailyRating.question}</p>
+                  <div className="rating-row">
+                    <span className="rating-cap">{dailyRating.low}</span>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        className="rating-btn"
+                        onClick={() => {
+                          setRatingDone(true);
+                          void enqueueSessionRating({
+                            sessionId: "B1",
+                            sessionDate: new Date().toISOString().slice(0, 10),
+                            ratingVersion: RATING_VERSION,
+                            rating: n
+                          }).then(() => flushOutbox());
+                        }}
+                      >
+                        {n}
+                      </button>
+                    ))}
+                    <span className="rating-cap">{dailyRating.high}</span>
+                  </div>
+                  <button className="rating-skip" onClick={() => setRatingDone(true)}>
+                    {dailyRating.skip}
+                  </button>
+                </div>
+              ) : (
+                <p className="sub" style={{ textAlign: "center" }} role="status">
+                  고맙습니다.
+                </p>
+              )}
             </div>
             <button className="btn btn-quiet" onClick={() => void restart()}>
               처음으로

@@ -3,6 +3,7 @@ import { B1Session } from "../screens/b1/B1Session";
 import { SundaySession } from "../screens/sunday/SundaySession";
 import { SawbSession } from "../screens/sawb/SawbSession";
 import { enqueuePushOpened } from "../research/metrics";
+import { reportAbandonedSessions } from "../research/abandonment";
 import { flushOutbox } from "../research/sync";
 import { latestSessionRecord } from "../db/repositories/sessionRepo";
 import { SEED_BANNER_PREFIX } from "../content/pushCopy";
@@ -34,6 +35,7 @@ export function App() {
           if (!cancelled && latest?.seedText) setSeedBanner(latest.seedText);
         }
       }
+      await reportAbandonedSessions().catch(() => 0); // 어제 이전 미완료 세션 1회 보고
       void flushOutbox(); // 지난번에 못 보낸 지표 재시도 (오프라인·env 미설정이면 무동작)
     });
     return () => {

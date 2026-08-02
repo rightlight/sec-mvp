@@ -23,7 +23,14 @@ import { getCoachReply } from "../../modules/coach/coachService";
 import { COACH_PROMPT_VERSION } from "../../../supabase/functions/coach-respond/coachPolicy";
 import { PROMPT_VERSION as FALLBACK_PROMPT_VERSION } from "../../modules/coach/fallbackCoach";
 import { coachModeSummary } from "../../db/repositories/coachRepo";
-import { enqueueMetric } from "../../research/metrics";
+import { enqueueMetric, enqueueSessionRating } from "../../research/metrics";
+import {
+  startStepTimer,
+  advanceStepTimer,
+  stepSeconds,
+  timeBandOf
+} from "../../research/extendedMetrics";
+import { dailyRating, RATING_VERSION } from "../../content/ratingCopy";
 import { flushOutbox } from "../../research/sync";
 import { db } from "../../db/database";
 import "../../styles/sawb.css";
@@ -53,6 +60,8 @@ export function SawbSession({ onExit }: { onExit: () => void }) {
   const [loaded, setLoaded] = useState(false);
   const headingRef = useRef<HTMLElement | null>(null);
   const saveTimer = useRef<number | null>(null);
+  const stepTimer = useRef(startStepTimer("intro"));
+  const [ratingDone, setRatingDone] = useState(false);
 
   const assistantCount = chat.filter((m) => m.role === "assistant").length;
   const aliasShown = alias.trim() || "그 아이";
@@ -160,6 +169,7 @@ export function SawbSession({ onExit }: { onExit: () => void }) {
   /* ---------- 화면 전환 ---------- */
   const go = useCallback(
     (next: SawbStep) => {
+      advanceStepTimer(stepTimer.current, next);
       setStep(next);
       if (recordId) {
         // 전환 시점에 입력값도 함께 즉시 저장 — 디바운스 대기 중 이탈해도 유실 없음
@@ -211,6 +221,7 @@ export function SawbSession({ onExit }: { onExit: () => void }) {
   /* ---------- 완료 ('세션 마치기' = 완료 정의) ---------- */
   async function finish() {
     if (!recordId) return;
+    advanceStepTimer(stepTimer.current, "done");
     await markSessionCompleted(recordId);
     const coachSummary = await coachModeSummary(recordId);
     const latest = await latestSessionRecord(SESSION_ID);
@@ -227,6 +238,10 @@ export function SawbSession({ onExit }: { onExit: () => void }) {
         : undefined,
       safetyNetUsed: false,
       safetyNetModalShown: false,
+      ...stepSeconds(stepTimer.current),
+      noticeLength: noticeText.length,
+      reframeLength: reframeText.length,
+      startTimeBand: latest ? timeBandOf(new Date(latest.startedAt)) : undefined,
       coachMode: coachSummary.coachMode,
       coachTurnCount: coachSummary.coachTurnCount,
       modelId: coachSummary.modelId,
@@ -246,6 +261,8 @@ export function SawbSession({ onExit }: { onExit: () => void }) {
     setNoticeText("");
     setReframeText("");
     setChat([]);
+    setRatingDone(false);
+    stepTimer.current = startStepTimer("intro");
     setDayCount((n) => n + 1);
     setStep("intro");
   }
@@ -456,6 +473,39 @@ export function SawbSession({ onExit }: { onExit: () => void }) {
                   {c.done.cheer}
                 </p>
                 <p className="lead">{c.done.lead}</p>
+                {!ratingDone ? (
+                  <div className="rating" role="group" aria-label={dailyRating.question}>
+                    <p className="rating-q">{dailyRating.question}</p>
+                    <div className="rating-row">
+                      <span className="rating-cap">{dailyRating.low}</span>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button
+                          key={n}
+                          className="rating-btn"
+                          onClick={() => {
+                            setRatingDone(true);
+                            void enqueueSessionRating({
+                              sessionId: SESSION_ID,
+                              sessionDate: new Date().toISOString().slice(0, 10),
+                              ratingVersion: RATING_VERSION,
+                              rating: n
+                            }).then(() => flushOutbox());
+                          }}
+                        >
+                          {n}
+                        </button>
+                      ))}
+                      <span className="rating-cap">{dailyRating.high}</span>
+                    </div>
+                    <button className="rating-skip" onClick={() => setRatingDone(true)}>
+                      {dailyRating.skip}
+                    </button>
+                  </div>
+                ) : (
+                  <p className="hint center" role="status">
+                    고맙습니다.
+                  </p>
+                )}
                 <button className="btn" onClick={onExit}>
                   홈으로
                 </button>

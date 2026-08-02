@@ -21,7 +21,8 @@ import { PROMPT_VERSION as FALLBACK_PROMPT_VERSION } from "../../modules/coach/f
 import { getCoachReply } from "../../modules/coach/coachService";
 import { COACH_PROMPT_VERSION } from "../../../supabase/functions/coach-respond/coachPolicy";
 import { coachModeSummary } from "../../db/repositories/coachRepo";
-import { enqueueMetric } from "../../research/metrics";
+import { enqueueMetric, enqueueSessionRating } from "../../research/metrics";
+import { weeklyRating, RATING_VERSION } from "../../content/ratingCopy";
 import { flushOutbox } from "../../research/sync";
 import type { MediaStatus, SessionRecordRow } from "../../db/database";
 import "../../styles/sunday.css";
@@ -71,6 +72,8 @@ export function SundaySession({ onExit }: { onExit: () => void }) {
   const [loaded, setLoaded] = useState(false);
   const headingRef = useRef<HTMLElement | null>(null);
   const saveTimer = useRef<number | null>(null);
+  const [weeklyAnswers, setWeeklyAnswers] = useState<(number | null)[]>([null, null, null]);
+  const [weeklySubmitted, setWeeklySubmitted] = useState(false);
 
   /* ---------- 복원 + 실제 B1 로컬 기록 조회 ---------- */
   useEffect(() => {
@@ -265,6 +268,8 @@ export function SundaySession({ onExit }: { onExit: () => void }) {
   }
 
   async function restart() {
+    setWeeklyAnswers([null, null, null]);
+    setWeeklySubmitted(false);
     const row = await createWeeklyRecord(sundayContent.sessionId);
     const records = (await completedWeekdayRecords()).filter(
       (r) => !r.sessionId.startsWith("SAWB")
@@ -638,6 +643,54 @@ export function SundaySession({ onExit }: { onExit: () => void }) {
                   <p style={{ fontSize: 14 }}>{seedReview.trim() || "(작성하지 않음)"}</p>
                 </div>
               </div>
+              {!weeklySubmitted ? (
+                <div className="rating" role="group" aria-label="주간 되돌아보기 평가">
+                  <p className="rating-q">{weeklyRating.intro}</p>
+                  {weeklyRating.items.map((q, i) => (
+                    <div key={i} style={{ marginBottom: 10 }}>
+                      <p className="rating-item">{q}</p>
+                      <div className="rating-row">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <button
+                            key={n}
+                            className={
+                              weeklyAnswers[i] === n ? "rating-btn on" : "rating-btn"
+                            }
+                            aria-pressed={weeklyAnswers[i] === n}
+                            onClick={() =>
+                              setWeeklyAnswers((a) => a.map((v, j) => (j === i ? n : v)))
+                            }
+                          >
+                            {n}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <button
+                    className="btn"
+                    disabled={weeklyAnswers.some((v) => v === null)}
+                    onClick={() => {
+                      setWeeklySubmitted(true);
+                      void enqueueSessionRating({
+                        sessionId: sundayContent.sessionId,
+                        sessionDate: new Date().toISOString().slice(0, 10),
+                        ratingVersion: RATING_VERSION,
+                        weeklyItems: weeklyAnswers as number[]
+                      }).then(() => flushOutbox());
+                    }}
+                  >
+                    제출
+                  </button>
+                  <button className="rating-skip" onClick={() => setWeeklySubmitted(true)}>
+                    {weeklyRating.skip}
+                  </button>
+                </div>
+              ) : (
+                <p className="lede" role="status">
+                  고맙습니다.
+                </p>
+              )}
               <button className="btn ghost" onClick={() => void restart()}>
                 처음으로
               </button>

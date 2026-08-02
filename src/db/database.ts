@@ -35,6 +35,8 @@ export interface SessionRecordRow {
    */
   studentAlias?: string;
   safetyNetUsed: boolean;
+  /** 중도 이탈 보고 완료 플래그 (비인덱스, 2026-08-01 채택분) */
+  abandonReported?: boolean;
   safetyNetModalShown: boolean;
   reframeInputs: string[];
   seedText: string;
@@ -60,6 +62,8 @@ export interface WeeklyRecordRow {
   startedAt: string;
   completedAt: string | null;
   updatedAt: string;
+  /** 중도 이탈 보고 완료 플래그 (비인덱스) */
+  abandonReported?: boolean;
 }
 
 export interface CoachMessageRow {

@@ -40,6 +40,15 @@ export const sessionMetricSchema = z
     mediaStatus: z.enum(["not_started", "started", "skipped", "completed"]).optional(),
     mediaProgressRatio: z.number().min(0).max(1).optional(),
 
+    attuneSeconds: z.number().int().min(0).max(7200).optional(),
+    noticeSeconds: z.number().int().min(0).max(7200).optional(),
+    reframeSeconds: z.number().int().min(0).max(7200).optional(),
+    coachSeconds: z.number().int().min(0).max(7200).optional(),
+    noticeLength: z.number().int().min(0).max(20000).optional(),
+    reframeLength: z.number().int().min(0).max(20000).optional(),
+    seedLength: z.number().int().min(0).max(20000).optional(),
+    startTimeBand: z.enum(["morning", "day", "evening", "night"]).optional(),
+
     pushSentAt: isoDateTime.optional(),
     pushOpenedAt: isoDateTime.optional(),
     completedAt: isoDateTime.optional(),
@@ -57,9 +66,35 @@ export const pushEventSchema = z
   })
   .strict();
 
+/** 세션 직후 평가 — 1~5 숫자 응답만. 문항 텍스트는 전송되지 않는다. */
+export const sessionRatingSchema = z
+  .object({
+    pseudoId: sysToken,
+    consentVersion: sysToken.optional(),
+    sessionId: sysToken,
+    sessionDate: z.union([isoDate, z.literal("")]),
+    ratingVersion: sysToken,
+    rating: z.number().int().min(1).max(5).optional(),
+    weeklyItems: z.array(z.number().int().min(1).max(5)).max(5).optional()
+  })
+  .strict();
+
+/** 중도 이탈 보고 — 마지막 단계명(시스템 enum 성격의 토큰)과 날짜만. */
+export const sessionAbandonedSchema = z
+  .object({
+    pseudoId: sysToken,
+    consentVersion: sysToken.optional(),
+    sessionId: sysToken,
+    sessionDate: z.union([isoDate, z.literal("")]),
+    abandonedStep: sysToken
+  })
+  .strict();
+
 export const outboxSchemas: Record<string, z.ZodTypeAny> = {
   session_metric: sessionMetricSchema,
-  push_event: pushEventSchema
+  push_event: pushEventSchema,
+  session_rating: sessionRatingSchema,
+  session_abandoned: sessionAbandonedSchema
 };
 
 /**

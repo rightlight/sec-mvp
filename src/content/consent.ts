@@ -7,7 +7,7 @@
  * [대괄호] 항목은 연구자가 채워야 하며, 승인본 반영 시 CONSENT_VERSION을
  * consent-v1.0 형태로 올리고 CONSENT_STATUS를 "APPROVED"로 바꾼다.
  */
-export const CONSENT_VERSION = "consent-v0.3";
+export const CONSENT_VERSION = "consent-v0.4";
 export const CONSENT_STATUS = "TEMPORARY_REQUIRES_RESEARCHER_APPROVAL";
 
 export type ConsentSection = { heading: string; items: string[] };
@@ -30,6 +30,9 @@ export const consentCopy = {
         "세션 시작·완료 여부, 날짜, 소요 시간",
         "단계별 진행 상태 (예: 호흡 완료/건너뜀, 연습 장면 사용 여부, 영상 시청 상태)",
         "AI 코치 사용 방식(AI 응답/고정 안내문/사용 안 함), 대화 횟수, 사용된 AI 모델·안내문 버전",
+        "세션 단계별 소요 시간, 중간에 멈춘 경우 어느 단계였는지, 세션 시작 시간대(아침/낮/저녁/밤 구분만)",
+        "작성한 글의 글자 수 (내용은 수집되지 않고 분량 숫자만)",
+        "세션 직후·주간 평가에 응답하신 경우 그 점수(1~5, 선택 사항)",
         "무작위로 생성되는 가명 ID — 이름, 이메일, 전화번호, 소속 학교 등 신원 정보는 수집하지 않습니다"
       ]
     },
