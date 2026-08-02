@@ -1,0 +1,42 @@
+{
+  "kind": "weekday",
+  "sessionId": "B1",
+  "contentVersion": "b1-prototype-v1",
+  "title": "주의는 선택적이다",
+  "lensNumber": 1,
+  "defaultSeed": "내일 나는 교실에 들어설 때 내 눈이 처음 가는 곳을 보겠다.",
+  "attune": {
+    "module": "breath",
+    "skipAllowed": true
+  },
+  "notice": {
+    "prompt": "오늘 교실에서의 한 순간을 떠올려 보세요. 수업 중이든, 쉬는 시간이든 좋습니다. 한 학생(또는 몇 명)이 무언가 하고 있던 장면 하나면 됩니다. 실제로 보이고 들린 것만 적어주세요 — 표정, 자세, 시선, 목소리, 손의 움직임 같은 것들요.",
+    "placeholder": "예: 4교시 후반, ○○이가 턱을 괴고 창밖을 봤다. 연필은 책상 위에 놓여 있었다.",
+    "rules": [
+      "감정 단어는 빼고 적습니다.",
+      "원인 추론은 빼고 적습니다.",
+      "학생 이름 대신 별칭이나 이니셜을 사용합니다."
+    ],
+    "fallbackScene": "발표 순서가 다가오자 한 학생이 공책 모서리를 접었다 폈다 한다. 시선은 아래를 향해 있다."
+  },
+  "reframe": {
+    "cards": [
+      {
+        "title": "주의는 선택적이다",
+        "body": "주의는 카메라가 아니라 손전등입니다. 한 곳을 비추면, 나머지는 어둠에 남아요. 무엇이 눈에 들어오는가 자체가 오래된 습관의 결과입니다.",
+        "interaction": "flashlight"
+      }
+    ],
+    "activity": {
+      "type": "single",
+      "prompt": "방금 그 장면이 벌어지던 같은 시각, 교실 어딘가에서 일어나고 있었지만 내 손전등 밖에 있던 것 — 하나만 떠올려 적어보세요."
+    }
+  },
+  "reflect": {
+    "bridgeQuestion": "내 손전등은 주로 어디를 비추는 편일까요?",
+    "weekdayMaxAssistantResponses": 3
+  },
+  "completion": {
+    "requiredField": "seedText"
+  }
+}

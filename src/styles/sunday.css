@@ -1,0 +1,110 @@
+/* 일요일 프로토타입 CSS 이전본 — 값·디자인 변경 금지 (스코프만 .sun-root로 한정) */
+.sun-root{
+  --ink:#212B36;          /* 먹빛 */
+  --mist:#EDF1F4;         /* 안개 */
+  --slate:#5C7186;        /* 산그늘 */
+  --dusk:#C4924A;         /* 노을 */
+  --pine:#33584E;         /* 솔숲 */
+  --card:#FFFFFF;
+  --line:#D6DEE5;
+  --radius:18px;
+}
+.sun-root *{box-sizing:border-box;margin:0;padding:0}
+.sun-root{
+  min-height:100dvh;
+  font-family:'IBM Plex Sans KR',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  background:var(--mist); color:var(--ink);
+  display:flex; justify-content:center;
+  line-height:1.65; font-size:15.5px;
+}
+.sun-root .phone{width:100%; max-width:440px; min-height:100vh; display:flex; flex-direction:column; background:var(--mist);}
+
+/* ── 상단: 산 능선 진행 표시 (signature) ── */
+.sun-root header{padding:18px 20px 0;}
+.sun-root .meta{display:flex; justify-content:space-between; align-items:baseline; font-size:12.5px; color:var(--slate); letter-spacing:.04em;}
+.sun-root .meta b{font-weight:600; color:var(--ink)}
+.sun-root .ridgewrap{position:relative; margin-top:6px;}
+.sun-root .ridgewrap svg{display:block; width:100%; height:64px;}
+.sun-root .stepname{font-size:12px; color:var(--slate); text-align:right; margin-top:-4px;}
+
+.sun-root main{flex:1; padding:8px 20px 28px; display:flex; flex-direction:column;}
+.sun-root .screen{display:none; flex-direction:column; gap:16px; animation:sunfade .45s ease;}
+.sun-root .screen.active{display:flex;}
+@keyframes sunfade{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){ .sun-root .screen{animation:none} }
+
+.sun-root h1,.sun-root h2{font-family:'Gowun Batang','Nanum Myeongjo',Batang,serif; font-weight:700; line-height:1.45;}
+.sun-root h1{font-size:24px; margin-top:8px;}
+.sun-root h2{font-size:19px;}
+.sun-root .eyebrow{font-size:12px; letter-spacing:.14em; color:var(--dusk); font-weight:600; text-transform:uppercase;}
+.sun-root .lede{color:var(--slate); font-size:14.5px;}
+
+.sun-root .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px;}
+.sun-root .card.seed{border-left:4px solid var(--dusk);}
+.sun-root .card.log{border-left:4px solid var(--slate);}
+.sun-root .card .label{font-size:12px; color:var(--slate); letter-spacing:.06em; margin-bottom:6px; font-weight:600;}
+.sun-root .quote{font-family:'Gowun Batang','Nanum Myeongjo',Batang,serif; font-size:16px;}
+
+.sun-root textarea{
+  width:100%; min-height:110px; resize:vertical;
+  border:1px solid var(--line); border-radius:14px; padding:14px;
+  font:inherit; font-size:15px; background:var(--card); color:var(--ink);
+}
+.sun-root textarea:focus{outline:2px solid var(--pine); outline-offset:1px; border-color:transparent;}
+.sun-root input[type=text]{
+  width:100%; border:1px solid var(--line); border-radius:14px; padding:14px;
+  font:inherit; font-size:15px; background:var(--card);
+}
+.sun-root input[type=text]:focus{outline:2px solid var(--pine); outline-offset:1px; border-color:transparent;}
+
+.sun-root .btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:none; border-radius:999px; padding:14px 22px;
+  font:inherit; font-size:15px; font-weight:600; cursor:pointer;
+  background:var(--pine); color:#fff; width:100%;
+  transition:transform .08s ease, opacity .15s;
+}
+.sun-root .btn:active{transform:scale(.985)}
+.sun-root .btn:disabled{opacity:.45; cursor:default;}
+.sun-root .btn.ghost{background:transparent; color:var(--pine); border:1.5px solid var(--pine);}
+.sun-root .btn.small{width:auto; padding:10px 18px; font-size:14px;}
+.sun-root .btnrow{display:flex; gap:10px;}
+.sun-root .btnrow .btn{flex:1;}
+.sun-root .btn:focus-visible, .sun-root textarea:focus-visible, .sun-root input:focus-visible{outline:3px solid var(--dusk); outline-offset:2px;}
+
+/* 마음챙김 화면 */
+.sun-root .player{background:var(--ink); color:#E9EEF2; border-radius:var(--radius); padding:20px; display:flex; flex-direction:column; gap:14px;}
+.sun-root .player .now{font-family:'Gowun Batang','Nanum Myeongjo',Batang,serif; font-size:18px; min-height:52px;}
+.sun-root .player .time{font-variant-numeric:tabular-nums; font-size:13px; color:#9FB0C0;}
+.sun-root .posename{font-size:12px; letter-spacing:.12em; color:var(--dusk); font-weight:600;}
+.sun-root .yt{font-size:13px; color:var(--slate);}
+.sun-root .yt a{color:var(--pine); font-weight:600;}
+.sun-root details{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px;}
+.sun-root summary{cursor:pointer; font-weight:600; font-size:14px; color:var(--slate);}
+.sun-root details .pose{margin:12px 0;}
+.sun-root details .pose b{display:block; font-size:13px; color:var(--pine); margin-bottom:2px;}
+.sun-root details p{font-size:14px; color:var(--ink);}
+
+/* AI 코치 */
+.sun-root .coach{background:linear-gradient(160deg,#FDFBF7,#F3EEE4); border:1px solid #E4DCCB; border-radius:var(--radius); padding:18px;}
+.sun-root .coach .who{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:var(--dusk); margin-bottom:8px; letter-spacing:.05em;}
+.sun-root .coach .who::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--dusk);}
+.sun-root .coach p{font-size:15px;}
+.sun-root .loading{color:var(--slate); font-size:14px;}
+.sun-root .note{font-size:12px; color:var(--slate); background:#E3E9EE; border-radius:10px; padding:10px 12px;}
+
+/* 완료 */
+.sun-root .done-list{display:flex; flex-direction:column; gap:10px;}
+.sun-root footer{padding:0 20px 20px; font-size:11.5px; color:var(--slate); text-align:center;}
+
+/* 기록 선택 카드 (프로토타입 card.log 디자인 재사용, 선택 상태만 추가) */
+.sun-root .card.log.selectable{cursor:pointer; width:100%; text-align:left; font:inherit;}
+.sun-root .card.log.selectable[aria-pressed="true"]{outline:2px solid var(--pine); outline-offset:1px;}
+.sun-root .back-link{
+  background:none;border:none;color:var(--slate);font-size:12px;cursor:pointer;
+  font:inherit;padding:4px 0;text-decoration:underline;text-underline-offset:3px;align-self:flex-start;
+}
+
+/* 앱 내 영상 임베드 (임시 유튜브 → 확정 시 교체) */
+.sun-root .embed{position:relative; width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#000;}
+.sun-root .embed iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}

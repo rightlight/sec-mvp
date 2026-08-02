@@ -1,0 +1,69 @@
+/* 앱 공통(런처·설정) — B1 팔레트 톤을 따르는 최소 화면 */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body,#root{min-height:100%}
+body{background:#0B0F1D}
+
+.launcher{
+  min-height:100dvh;display:flex;justify-content:center;
+  background:#0B0F1D;color:#E8ECF6;
+  font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.launcher .frame{
+  width:100%;max-width:430px;min-height:100dvh;padding:28px 24px;
+  background:radial-gradient(120% 55% at 50% -10%, #1D2747 0%, #12182B 55%), #12182B;
+  display:flex;flex-direction:column;gap:14px;
+}
+.launcher h1{
+  font-family:'Gowun Batang','Nanum Myeongjo',Batang,serif;font-size:24px;line-height:1.45;color:#F4F1E8;margin:10px 0 4px;
+}
+.launcher .eyebrow{font-size:11.5px;letter-spacing:.22em;color:#FFC96B;font-weight:600;text-transform:uppercase}
+.launcher p.sub{font-size:13.5px;line-height:1.8;color:#93A0C4;margin-bottom:8px}
+.launcher .entry{
+  display:block;width:100%;text-align:left;border:1px solid rgba(147,160,196,.18);
+  background:#1A2340;color:#E8ECF6;border-radius:16px;padding:18px;cursor:pointer;
+  font-family:inherit;font-size:15.5px;font-weight:600;transition:transform .15s ease;
+}
+.launcher .entry:active{transform:scale(.985)}
+.launcher .entry .d{display:block;font-size:12.5px;font-weight:400;color:#93A0C4;margin-top:6px;line-height:1.7}
+.launcher .entry.settings{background:transparent;font-weight:500;color:#93A0C4;font-size:13.5px}
+.launcher .spacer{flex:1}
+.launcher .foot{font-size:11.5px;color:#5B6788;text-align:center;line-height:1.7}
+
+/* 설정 화면 */
+.settings .danger{
+  border:1px solid rgba(255,120,120,.35);background:rgba(255,120,120,.08);
+  color:#FFB3B3;border-radius:16px;padding:16px;width:100%;cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:600;
+}
+.settings .card-note{
+  border:1px solid rgba(147,160,196,.18);background:rgba(26,35,64,.5);
+  border-radius:14px;padding:14px 16px;font-size:13px;line-height:1.85;color:#93A0C4;
+}
+.settings .modal-veil{
+  position:fixed;inset:0;background:rgba(7,10,20,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:24px;
+}
+.settings .modal{
+  width:100%;max-width:380px;background:#1A2340;border:1px solid rgba(147,160,196,.18);
+  border-radius:18px;padding:24px;
+}
+.settings .modal h3{font-family:'Gowun Batang','Nanum Myeongjo',Batang,serif;font-size:18px;margin-bottom:12px;color:#F2EEDF}
+.settings .modal p{font-size:14px;line-height:1.85;color:#C0C8DF;margin-bottom:18px}
+.settings .modal .row{display:flex;flex-direction:column;gap:10px}
+.settings .btn-quiet{
+  background:#232E52;color:#DCE2F2;border:none;border-radius:14px;padding:14px;width:100%;
+  font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;
+}
+
+/* M7: 아침 푸시로 진입 시 로컬 씨앗 배너 */
+.launcher .seed-banner {
+  background: rgba(122, 224, 178, 0.12);
+  border: 1px solid rgba(122, 224, 178, 0.4);
+  color: #bfe9d4;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 4px 0 14px;
+  word-break: keep-all;
+}

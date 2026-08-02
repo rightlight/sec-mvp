@@ -1,0 +1,34 @@
+{
+  "kind": "sunday",
+  "sessionId": "Sunday1",
+  "contentVersion": "sunday-prototype-v1",
+  "title": "산처럼 서서, 한 주를 돌아보기",
+  "steps": [
+    "intro",
+    "mindfulness",
+    "seed_review",
+    "record_selection",
+    "pattern_reflection",
+    "next_week_seed",
+    "done"
+  ],
+  "mindfulness": {
+    "developmentMediaType": "youtube_link",
+    "skipAllowed": true,
+    "browserTtsEnabled": false,
+    "offlineCache": false
+  },
+  "weeklyReview": {
+    "source": "local_completed_weekday_sessions",
+    "selectionMin": 0,
+    "selectionMax": 3,
+    "reflectionOptional": true
+  },
+  "coach": {
+    "runtimeApiEnabledInFirstMvp": false,
+    "sundayMaxAssistantResponses": 1
+  },
+  "completion": {
+    "requiredField": "nextWeekSeedText"
+  }
+}
